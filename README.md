@@ -20,9 +20,12 @@ personal reverse-engineering project, not a vendor product.
 
 ## Download
 
-Release v1.0.0 (installed and working on the owner's unit): see the
+Release **v1.1.0** is the current one; v1.0.0 stays available. Its connection screens and the
+language-list fix ran on the owner's unit in an earlier build; the shorter texts for other
+languages, text fitting and the Chinese font fix were added afterwards and are checked in the
+emulator only. See the
 [Releases page](https://github.com/yety-ua/qd513-qd515-carplay-screen-audi-a4-b9/releases).
-It has two files, `GEMINI_PACK.BIN` and `ISPBOOOT.BIN`, with SHA-256 sums. Check the sums before
+Each release has two files, `GEMINI_PACK.BIN` and `ISPBOOOT.BIN`, with SHA-256 sums. Check the sums before
 using them. The images were built from the stock `v3.0.2` files whose hashes are listed in
 `build-manifest.json`; use them only on the same hardware and firmware family.
 
@@ -48,6 +51,16 @@ Settings pages (Setup, Display, Wi-Fi, Audio):
 Ukrainian is added as a full UI language (shown once here, the System page with the language entry):
 
 ![ukrainian](screenshots/06-ukrainian-ui.png)
+
+## Connection screens (new in v1.1.0)
+
+Each service tile (CarPlay, Android Auto, HiCar, AirPlay, AutoLink) opens a redesigned connection
+screen: the service emblem on the left with the settings path next to a gear icon, and one card per
+connection method (wired USB, wireless) with short instructions. The
+Back button matches the settings pages. 67 HiCar images were redrawn in the same style.
+The default Wi-Fi password and device names are masked in these screenshots.
+
+![connection screens](screenshots/07-connection-screens-en.png)
 
 ## Automatic brightness (new feature)
 
@@ -93,10 +106,24 @@ owner's statement; the detailed PWM, headlight-input and cold-restart logs are n
 | CarPlay | 60 fps request, 512 KiB encoded-video buffers and a guarded two-finger touch shim. Code derived from GeminiTop (MIT), see credits. | Synthetic ARM tests only; physical test still pending |
 | OEM tile | The CarPlay "OEM" tile is relabelled Audi MMI and uses the Audi rings artwork. Tapping it opens the external-screen Home (direct return to the factory MMI source was tried and is closed). After forgetting and re-pairing the iPhone the rings appear. | Physically accepted on the owner's unit |
 | Clock | iPhone-sourced offline clock for the solar schedule (see above). | Host/ARM tests; works on the device per the owner |
+| Connection screens (v1.1.0) | Redesigned CarPlay / Android Auto / HiCar / AirPlay / AutoLink screens (see above): new emblems, HiCar artwork, gear and settings path on one line, optically centred CarPlay mark, thin coloured ring removed. | Emulator on vendor Qt; installed on the owner's unit |
+| Other UI languages (v1.1.0) | Connection screens get short texts in German, French, Italian, Spanish, Portuguese, Dutch, Polish, Czech, Swedish, Turkish, Greek, Russian and Chinese, and text shrinks to fit its card. Arabic, Hebrew, Japanese, Korean and Traditional Chinese keep the vendor's English (no room left in the catalogue). Translations are not reviewed by native speakers. | Emulator only |
+| Chinese text (v1.1.0) | Fixed: with the Audi Type font from v1.0.0, Chinese (and likely Japanese/Korean) text drew as bars. One font header field (OS/2 panose) is set back to the stock value so the system falls back to the CJK font; glyphs are unchanged. | Emulator only |
+| Language list (v1.1.0) | Fixed: the "Українська" entry in Settings → System → Language was blank. A later menu hook bypassed the label hook; a 4-byte fix restores it in every UI language and after a factory reset. | Emulator; installed on the owner's unit |
 
-Unchanged: Wi-Fi/CPU settings, knob/input profile XML, Android Auto and HiCar modules, partition
-layout (images are re-packed into the original slots, with 24 KiB / 40 KiB of free space left in
+Unchanged: Wi-Fi/CPU settings, knob/input profile XML, Android Auto and HiCar protocol modules (only
+their connection-screen images and texts changed), partition
+layout (images are re-packed into the original slots, in v1.1.0 with 792 KiB / 16 KiB of free space left in
 the app / SDK partitions).
+
+## Recovery
+
+If the screen fails to boot after a flash, the owner's unit was recovered this way: put a USB stick
+with a known-good `ISPBOOOT.BIN` / `GEMINI_PACK.BIN` into the screen and hold the **reset button on
+the back of the screen** for about 5-10 seconds. The screen reinstalled the firmware from the stick.
+This also wipes the settings (language, Bluetooth pairings, Wi-Fi, boot logo). Tested once, on one
+unit. Also note that this screen's kernel cannot execute shell scripts directly: replacing a binary
+such as `bin/Launcher` with a script wrapper causes a boot loop.
 
 ## How it is built
 
